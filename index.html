@@ -216,6 +216,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     <textarea id="fRel" placeholder="你們怎麼認識的？現在在哪裡、正在發生什麼事？"></textarea>
     <label for="fMe">你在這個故事裡的人設 <small>選填</small></label>
     <textarea id="fMe" placeholder="我是……，個性……"></textarea>
+    <label for="fLen">回覆長度</label>
+    <select id="fLen" style="width:100%;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;font-size:16px">
+      <option value="s">簡短：像傳訊息，1～4句</option>
+      <option value="m">中等：約300字，有動作和神情描寫</option>
+      <option value="l">長篇：約800字，像小說段落</option>
+      <option value="xl">小說級：1500字以上，完整場景與心理描寫</option>
+    </select>
     <label for="fNick">他怎麼稱呼你</label>
     <input id="fNick" maxlength="20" placeholder="例如：學妹、小傻瓜、你的名字">
     <label for="fGreet">開場白</label>
@@ -413,6 +420,12 @@ function meter(a,d){
 }
 
 /* ---------- AI ---------- */
+const LENRULE={
+  s:'- 口語自然，像真人傳訊息，通常1～4句，劇情需要時可以多一點\n- 可以用全形括號（）寫簡短的動作或神情描寫',
+  m:'- reply 約300字，對話之間穿插用全形括號（）寫的動作、神情和場景描寫',
+  l:'- reply 約800字，像小說段落，包含場景、氣氛、動作、神情和對話，用全形括號（）寫動作描寫，段落之間換行',
+  xl:'- reply 必須寫到1500字以上，像言情小說的一整個場景：仔細描寫環境、光線、聲音、角色的動作與神情、兩人之間的距離與張力，以及角色說出口的對話，用全形括號（）寫動作描寫，段落之間換行；不要為了湊字數重複內容，要讓劇情自然往前推一點'
+};
 function systemPrompt(c){
   const st=STAGES[stageOf(c.aff)][0];
   const f=(k,v)=>v?`【${k}】\n${v}\n\n`:'';
@@ -426,8 +439,8 @@ ${f('外表',c.look)}${f('性格',c.per)}${f('說話方式與範例台詞',c.tal
 語氣要符合目前階段：相識時保持距離、曖昧時心動但不說破、戀人時甜蜜親暱、婚姻時像老夫老妻的溫暖日常。背景裡的秘密要隨著好感度慢慢透露，不要一開始就全部說出來。
 
 規則：
-- 一律使用台灣繁體中文，口語自然，像真人傳訊息，通常1～4句，劇情需要時可以多一點
-- 可以用全形括號（）寫簡短的動作或神情描寫
+- 一律使用台灣繁體中文
+${LENRULE[c.len||'s']}
 - 內容保持輕甜、適合12歲以上，不寫露骨或色情內容；若使用者往那方向帶，用角色口吻害羞地轉移話題
 - 不要跳出角色，不要提到自己是 AI
 - inner 是角色此刻不會說出口的真實內心想法，一句話，要有反差萌或心動感
@@ -458,7 +471,7 @@ async function callAI(system,user,json){
   let r,d;
   if(API.prov==='claude'){
     r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':API.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model,max_tokens:1200,system,messages:[{role:'user',content:user}]})});
+      body:JSON.stringify({model,max_tokens:8000,system,messages:[{role:'user',content:user}]})});
     d=await r.json();if(!r.ok)throw new Error(d.error?.message||r.status);
     return d.content.map(x=>x.text||'').join('');
   }
@@ -628,7 +641,7 @@ $('tAff').onclick=affSheet;
 $('tUndo').onclick=undo;
 
 /* ---------- 角色表單 ---------- */
-const FIELDS={fName:'name',fTag:'tag',fLook:'look',fPer:'per',fTalk:'talk',fWorld:'world',fRel:'rel',fMe:'me',fNick:'nick',fGreet:'greet',fMem:'mem'};
+const FIELDS={fName:'name',fTag:'tag',fLook:'look',fPer:'per',fTalk:'talk',fWorld:'world',fRel:'rel',fMe:'me',fNick:'nick',fLen:'len',fGreet:'greet',fMem:'mem'};
 function drawCols(){
   const W=$('cols');W.textContent='';
   for(const col of COLORS){const b=document.createElement('button');b.type='button';b.className='sw'+(!pickImg&&col===pickColor?' on':'');b.style.background=col;b.setAttribute('aria-label','顏色');b.onclick=()=>{pickColor=col;pickImg='';drawCols()};W.append(b)}
@@ -643,7 +656,7 @@ $('avFile').addEventListener('change',e=>{
 function openForm(id){
   editId=id||null;const c=id?get(id):null;
   $('dlgT').textContent=c?'編輯 '+c.name:'創造角色';
-  for(const k in FIELDS)$(k).value=c?(c[FIELDS[k]]||''):'';
+  for(const k in FIELDS)$(k).value=c?(c[FIELDS[k]]||''):'';if(!$('fLen').value)$('fLen').value='s';
   pickColor=c?.color||COLORS[Math.floor(Math.random()*COLORS.length)];pickImg=c?.img||'';drawCols();
   $('resetBtn').style.display=$('delBtn').style.display=c?'':'none';
   for(const b of[$('resetBtn'),$('delBtn')]){b.dataset.arm='';b.textContent=b===$('resetBtn')?'清空對話':'刪除角色'}
