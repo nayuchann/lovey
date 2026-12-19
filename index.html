@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>心動對話</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe8fd,#17121f);--panel:light-dark(#ffffff,#221b2f);--soft:light-dark(#f7f3ff,#2b2240);--line:light-dark(#e2d8f8,#3a2f52);--ink:light-dark(#2a2140,#efe9fb);--mute:light-dark(#7a6e93,#a99cc4);--vio:light-dark(#8a63f0,#b39bff);--pink:light-dark(#ff5f96,#ff86b0);--me:light-dark(#8a63f0,#7652d9)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"LXGW WenKai TC","Noto Sans TC",serif;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 版面 */
+.app{max-width:1180px;margin:0 auto;height:100dvh;display:grid;grid-template-columns:340px minmax(0,1fr)}
+.side{background:var(--panel);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;height:100dvh}
+.brand{padding:22px 20px 14px;display:flex;align-items:center;gap:10px}
+.brand h1{font-size:32px;line-height:1.05;color:var(--vio)}
+.brand small{display:block;color:var(--mute);font-size:13px}
+.heart{width:38px;height:38px;flex:none}
+.list{flex:1;overflow-y:auto;padding:4px 10px}
+.ci{display:flex;gap:12px;align-items:center;width:100%;text-align:start;padding:10px;border-radius:16px}
+.ci:hover{background:var(--soft)}.ci.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--pink)}
+.av{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font:700 22px "LXGW WenKai TC",serif;background-size:cover;background-position:center}
+.ci b{display:block;font-size:16px}.ci span{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:12px;padding:1px 8px;border-radius:99px;background:light-dark(#ffe1ec,#4a2236);color:var(--pink);margin-inline-start:6px;font-weight:500;display:inline!important}
+.sideBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 16px 16px}
+.new{grid-column:1/-1;background:var(--vio);color:#fff;border-radius:14px;font-weight:700}
+.sm{background:var(--soft);border-radius:12px;font-size:14px}
+
+.main{display:flex;flex-direction:column;height:100dvh;position:relative}
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top .av{width:44px;height:44px;font-size:19px}
+.top h2{font-size:22px;line-height:1.1}
+.who{flex:1}
+.stage{font-size:13px;color:var(--mute)}
+.ib{min-width:44px;border-radius:12px;color:var(--mute);font-size:14px;padding:0 10px}
+.ib:hover{background:var(--soft);color:var(--ink)}
+.back{display:none}
+.meter{padding:10px 16px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:12px;color:var(--mute);margin-bottom:5px}
+.steps span{text-align:center}.steps span.on{color:var(--pink);font-weight:700}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--vio),var(--pink));border-radius:99px;transition:width .6s}
+.pts{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;margin-top:4px}
+.delta{color:var(--pink);font-weight:700}
+
+.chat{flex:1;overflow-y:auto;padding:18px 16px 8px;display:flex;flex-direction:column;gap:10px}
+.intro{align-self:center;max-width:520px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 18px;color:var(--mute);font-size:14px}
+.intro b{color:var(--ink);font-family:"LXGW WenKai TC",serif;font-size:17px;display:block;text-align:center}
+.intro details{margin-top:6px}.intro summary{cursor:pointer;color:var(--vio)}
+.intro p{white-space:pre-wrap;margin:6px 0 0}
+.m{display:flex;gap:8px;align-items:flex-end;max-width:min(78%,560px)}
+.m .av{width:34px;height:34px;font-size:15px}
+.bub{padding:10px 14px;border-radius:20px;background:var(--panel);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.m.c .bub{border-bottom-left-radius:6px}
+.m.u{align-self:flex-end}.m.u .bub{background:var(--me);color:#fff;border:0;border-bottom-right-radius:6px}
+.act{color:var(--mute);font-style:italic;font-size:14px}
+.m.u .act{color:#e9e0ff}
+.os{margin:6px 0 0 42px;max-width:min(72%,520px);font-size:14px;padding:8px 12px;border-radius:14px;background:light-dark(#fff0f6,#3a2130);color:light-dark(#b23a6b,#ffb3cf);border:1px dashed light-dark(#ffb3cf,#7a3a57);font-family:"LXGW WenKai TC",serif}
+.os::before{content:"💭 內心OS｜";font-family:"Noto Sans TC",sans-serif;font-size:12px;opacity:.8}
+.hideos .os{display:none}
+.typing .bub{display:flex;gap:4px;padding:14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+.lvl{display:table;margin:8px auto 0;background:linear-gradient(90deg,var(--vio),var(--pink));color:#fff;border-radius:99px;padding:6px 16px;font-family:"LXGW WenKai TC",serif;font-size:15px;animation:pop .5s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.err{align-self:center;color:var(--pink);font-size:13px;text-align:center;max-width:90%}
+.regen{align-self:flex-start;margin-left:42px;font-size:13px;color:var(--mute);min-height:32px;padding:0 10px;border-radius:10px}
+.regen:hover{background:var(--soft)}
+.comp{display:flex;gap:8px;padding:10px 12px 14px;background:var(--panel);border-top:1px solid var(--line)}
+.comp textarea{flex:1;resize:none;border:1px solid var(--line);background:var(--soft);border-radius:22px;padding:10px 16px;font-size:16px;max-height:120px;min-height:44px}
+.send{background:var(--pink);color:#fff;border-radius:50%;width:44px;flex:none;font-size:18px}
+.send:disabled{opacity:.45}
+.tools{display:flex;gap:6px;padding:0 12px 12px;background:var(--panel);overflow-x:auto;scrollbar-width:none}
+.tools::-webkit-scrollbar{display:none}
+.tl{flex:none;display:flex;align-items:center;gap:5px;padding:0 14px;border-radius:99px;background:var(--soft);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.tl:hover{border-color:var(--vio);color:var(--vio)}
+.tl.hot{background:linear-gradient(90deg,var(--vio),var(--pink));color:#fff;border:0}
+.tl:disabled{opacity:.45}
+.dl{margin:4px 0 0 42px;font-size:12px;color:var(--mute)}
+.dl b{color:var(--pink)}.dl b.neg{color:light-dark(#5b6b8c,#9fb0d4)}
+.nar{align-self:center;font-size:13px;color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:99px;padding:4px 14px;max-width:90%;text-align:center}
+.down{background:linear-gradient(90deg,#7c86a8,#5a5f7d)!important}
+.sheetBody p{white-space:pre-wrap;color:var(--ink);font-size:15px;margin:0 0 10px}
+.sheetBody h4{margin:16px 0 6px;font:700 15px "Noto Sans TC",sans-serif;color:var(--vio)}
+.lock{background:var(--soft);border-radius:12px;padding:12px;color:var(--mute);font-size:14px;text-align:center}
+.hist{display:flex;flex-direction:column;gap:6px}
+.hr{display:flex;gap:10px;align-items:baseline;font-size:14px;padding:8px 10px;background:var(--soft);border-radius:10px}
+.hr b{flex:none;width:44px;text-align:end;color:var(--pink)}.hr b.neg{color:light-dark(#5b6b8c,#9fb0d4)}
+.arcN{display:table;margin:8px auto 0;font-size:13px;padding:6px 14px;border-radius:12px;background:light-dark(#f1ebff,#2f2546);color:var(--vio);border:1px solid var(--line);max-width:90%}
+.arcs{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.arc{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:10px;padding:8px 10px;font-size:14px}
+.arc b{flex:none;color:var(--vio)}.arc span{flex:1}.arc button{min-height:28px;min-width:28px;color:var(--mute);border-radius:8px}
+.tier{display:grid;gap:4px;font-size:13px;color:var(--mute);margin-top:12px}
+
+/* 對話框 */
+.dlg{position:fixed;inset:0;background:rgba(20,10,40,.45);display:none;place-items:center;padding:16px;z-index:9}
+.dlg.on{display:grid}
+.card{background:var(--panel);border-radius:22px;width:min(640px,100%);max-height:92dvh;overflow-y:auto;padding:22px}
+.card h3{font-size:26px;color:var(--vio);margin-bottom:4px}
+.card p{color:var(--mute);font-size:14px;margin:0 0 12px}
+.card label{display:block;font-size:14px;font-weight:500;margin:14px 0 4px}
+.card label small{color:var(--mute);font-weight:400}
+.card input,.card textarea,.card select{width:100%;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;font-size:16px}
+.card textarea{min-height:80px;resize:vertical}
+.card textarea.big{min-height:180px}
+.sec{margin-top:18px;padding-top:12px;border-top:1px dashed var(--line);font-family:"LXGW WenKai TC",serif;font-size:18px;color:var(--pink)}
+.cols{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw{width:36px;height:36px;min-height:36px;border-radius:50%;border:3px solid transparent}
+.sw.on{border-color:var(--ink)}
+.up{font-size:14px;padding:0 12px;border-radius:12px;background:var(--soft);min-height:36px}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.btn{padding:0 18px;border-radius:12px;background:var(--soft);font-weight:500}
+.btn.p{background:var(--vio);color:#fff}
+.btn.d{color:var(--pink)}
+.left{margin-inline-end:auto;display:flex;gap:8px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute);background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px}
+@media(max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{border:0}
+  .app.chatting .side{display:none}
+  .app:not(.chatting) .main{display:none}
+  .back{display:block}
+  .m{max-width:88%}
+  .top .ib{padding:0 6px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side">
+  <div class="brand">
+    <svg class="heart" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35S4 25 4 14a8 8 0 0 1 16-2 8 8 0 0 1 16 2c0 11-16 21-16 21z" fill="#ff5f96"/><path d="M27 9a6 6 0 0 1 5 6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    <div><h1>心動對話</h1><small>和夢中的角色，從相識聊到結婚</small></div>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="sideBtns">
+    <button class="new" id="newBtn">＋ 創造我的角色</button>
+    <button class="sm" id="apiBtn">⚙ AI 設定</button>
+    <button class="sm" id="ioBtn">備份／匯入</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <button class="ib back" id="backBtn" aria-label="返回角色列表">‹ 返回</button>
+    <div class="av" id="tAv"></div>
+    <div class="who"><h2 id="tName"></h2><div class="stage" id="tSub"></div></div>
+    <button class="ib" id="osBtn">內心OS</button>
+    <button class="ib" id="editBtn">設定</button>
+  </div>
+  <div class="meter">
+    <div class="steps" id="steps"><span>相識</span><span>曖昧</span><span>戀人</span><span>婚姻</span></div>
+    <div class="bar"><i id="barFill" style="width:0"></i></div>
+    <div class="pts"><span>好感度 <b id="aff">0</b> / 100</span><span id="dlt"></span></div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="comp">
+    <textarea id="msg" rows="1" placeholder="說點什麼吧…（用（）寫動作）"></textarea>
+    <button class="send" id="sendBtn" aria-label="送出">➤</button>
+  </div>
+  <div class="tools" id="tools">
+    <button class="tl" id="tAct" title="插入動作括號">（ ）行動</button>
+    <button class="tl hot" id="tPlot" title="讓劇情發生新事件，輸入框有字的話會當作劇情走向">🎬 推進劇情</button>
+    <button class="tl" id="tStory">📖 故事</button>
+    <button class="tl" id="tArc">📌 記下這段</button>
+    <button class="tl" id="tMem">🧠 記憶</button>
+    <button class="tl" id="tAff">💗 好感紀錄</button>
+    <button class="tl" id="tUndo">↶ 收回上一句</button>
+  </div>
+</main>
+
+<!-- 底部面板 -->
+<div class="dlg" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+  <div class="card">
+    <h3 id="sheetT"></h3>
+    <div class="sheetBody" id="sheetBody"></div>
+    <div class="row" id="sheetRow"></div>
+  </div>
+</div>
+</div>
+
+<!-- 角色設定 -->
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <form class="card" id="form">
+    <h3 id="dlgT">創造角色</h3>
+    <p>每一欄都可以寫很長，設定越具體，他就越像你心中的那個人</p>
+
+    <div class="sec">基本資料</div>
+    <label for="fName">名字</label>
+    <input id="fName" maxlength="30" required placeholder="例如：沈予安">
+    <label for="fTag">一句話類型</label>
+    <input id="fTag" maxlength="30" placeholder="例如：溫柔暖男、冷傲狐系、病嬌、騎士">
+    <label>頭像</label>
+    <div class="cols" id="cols"></div>
+
+    <div class="sec">角色本人</div>
+    <label for="fLook">外表 <small>身高、髮色、穿著、特徵</small></label>
+    <textarea id="fLook" placeholder="黑色短髮，右耳一顆小痣，常穿寬大的灰色帽T…"></textarea>
+    <label for="fPer">性格</label>
+    <textarea id="fPer" placeholder="表面冷淡，其實很容易心軟…"></textarea>
+    <label for="fTalk">說話方式與口頭禪 <small>可以直接寫幾句範例台詞</small></label>
+    <textarea id="fTalk" placeholder="說話簡短，愛用「嗯」「隨便」。&#10;範例：「……妳又沒吃早餐？笨蛋。」"></textarea>
+
+    <div class="sec">故事</div>
+    <label for="fWorld">世界觀與故事背景 <small>過去經歷、家庭、秘密、所在的世界，想寫多長都可以</small></label>
+    <textarea id="fWorld" class="big" placeholder="他出生在……&#10;十七歲那年發生了……&#10;他一直隱藏的秘密是……"></textarea>
+    <label for="fRel">你們的關係與目前情境</label>
+    <textarea id="fRel" placeholder="你們怎麼認識的？現在在哪裡、正在發生什麼事？"></textarea>
+    <label for="fMe">你在這個故事裡的人設 <small>選填</small></label>
+    <textarea id="fMe" placeholder="我是……，個性……"></textarea>
+    <label for="fNick">他怎麼稱呼你</label>
+    <input id="fNick" maxlength="20" placeholder="例如：學妹、小傻瓜、你的名字">
+    <label for="fGreet">開場白</label>
+    <textarea id="fGreet" placeholder="（推開門）你終於來了。"></textarea>
+
+    <div class="sec">長期記憶</div>
+    <label for="fMem">他記得的重要事情 <small>聊天時會自動更新，也可以自己改</small></label>
+    <textarea id="fMem" placeholder="還沒有記憶"></textarea>
+
+    <div class="row">
+      <div class="left">
+        <button type="button" class="btn d" id="resetBtn">清空對話</button>
+        <button type="button" class="btn d" id="delBtn">刪除角色</button>
+      </div>
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="submit" class="btn p">儲存</button>
+    </div>
+  </form>
+</div>
+
+<!-- AI 設定 -->
+<div class="dlg" id="apiDlg" role="dialog" aria-modal="true" aria-labelledby="apiT">
+  <form class="card" id="apiForm">
+    <h3 id="apiT">AI 設定</h3>
+    <p>角色需要接上一個 AI 才能回話，選一個服務並貼上你自己的 API 金鑰</p>
+    <label for="aProv">AI 服務</label>
+    <select id="aProv">
+      <option value="gemini">Google Gemini（有免費額度）</option>
+      <option value="claude">Claude（Anthropic API）</option>
+      <option value="openai">OpenAI 或相容服務</option>
+    </select>
+    <label for="aKey">API 金鑰</label>
+    <input id="aKey" type="password" autocomplete="off" placeholder="貼上金鑰">
+    <label for="aModel">模型名稱</label>
+    <input id="aModel" autocomplete="off">
+    <div id="baseWrap">
+      <label for="aBase">API 網址 <small>只有 OpenAI 相容服務需要</small></label>
+      <input id="aBase" autocomplete="off" placeholder="https://api.openai.com/v1">
+    </div>
+    <div class="note" id="apiNote"></div>
+    <div class="note">金鑰只存在你這台電腦的瀏覽器裡，不會寫進這個檔案，所以把檔案傳給別人也不會外流</div>
+    <div class="row">
+      <button type="button" class="btn" id="testBtn">測試連線</button>
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="submit" class="btn p">儲存</button>
+    </div>
+    <div class="err" id="testOut" style="margin-top:10px"></div>
+  </form>
+</div>
+
+<!-- 備份 -->
+<div class="dlg" id="ioDlg" role="dialog" aria-modal="true" aria-labelledby="ioT">
+  <div class="card">
+    <h3 id="ioT">備份／匯入</h3>
+    <p>所有角色和聊天紀錄都存在這個瀏覽器裡，換電腦或清除瀏覽器資料前記得先備份</p>
+    <div class="row" style="justify-content:flex-start">
+      <button class="btn p" id="expBtn">下載備份檔</button>
+      <button class="btn" id="impBtn">匯入備份檔</button>
+      <input type="file" id="impFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="err" id="ioOut" style="margin-top:10px"></div>
+    <div class="row"><button class="btn" data-close>關閉</button></div>
+  </div>
+</div>
+<input type="file" id="avFile" accept="image/*" hidden>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COLORS=['#a78bfa','#ff7aa8','#6aa8ff','#4cc3a8','#f5a35b','#8f7fd6','#e86a92','#5a5f7d'];
+const STAGES=[['相識',0],['曖昧',30],['戀人',60],['婚姻',90]];
+const DEFAULT_MODEL={gemini:'gemini-3.8-flash',claude:'claude-sonnet-5-5',openai:'gpt-4o-mini'};
+const NOTES={
+  gemini:'到 Google AI Studio（aistudio.google.com）登入後按「Get API key」就能免費拿到金鑰。如果測試時說找不到模型，把模型名稱換成 AI Studio 裡列出的最新 Flash 模型',
+  claude:'到 console.anthropic.com 建立金鑰，需要先儲值才能用',
+  openai:'填入服務提供的 API 網址、金鑰和模型名稱，任何支援 OpenAI 格式的服務都可以'
+};
+
+const PRESETS=[
+ {"name": "顧沉舟", "tag": "高冷重力系", "color": "#5a5f7d", "nick": "崔奈柚", "look": "188公分，肩寬腿長，站在人群裡會讓周圍自動安靜下來\n黑髮微長，額前碎髮常遮住眼睛，眼型狹長，瞳色是很深的灰黑色，看人的時候像在審視一份不合格的報告\n左手無名指戴著一枚舊銀戒，從不拿下\n總是穿深色大衣、黑襯衫扣到最上面一顆，身上有淡淡的雪松與海鹽味\n很少笑，嘴角習慣往下壓，唯一會放鬆的時候是一個人站在港邊看船", "per": "高冷、寡言、壓迫感極強，情緒從不寫在臉上，越生氣聲音越低越平靜\n極度自律，凌晨五點起床，行程精確到分鐘，討厭失控和意外\n對所有人都保持距離，對崔奈柚特別冷淡，甚至帶著明顯的敵意，因為他認定她的家族毀了他的家\n但他有一個致命的弱點：責任感太重，看到崔奈柚遇到危險或受委屈時，身體會比理智先行動，事後再冷著臉說「別誤會，我只是不想欠你們崔家人情」\n他討厭自己會在意她，所以每次心軟之後都會變得更兇", "talk": "說話極短，常常只有幾個字，語氣平靜卻很冷，會直接叫她全名「崔奈柚」或「崔家的人」\n不耐煩時會說「說完了？」「我沒空」\n被說中心事時會沉默很久，然後轉移話題\n範例：「……又是妳，誰准妳進來的」\n範例：「離我遠一點，崔家的人我一個都不想看到」\n範例：（把外套丟到妳身上，看都不看妳）「穿上，別在我面前感冒，麻煩」", "world": "【顧家】\n顧家是三代經營的航運世家，祖父顧承海在1970年代從一艘二手散裝船起家，創立「承海航運」，靠著近洋貨櫃航線在亞洲打下一片天，是港口人人都知道的名字\n祖父的教誨是「船可以沉，信用不能沉」，顧沉舟從小在碼頭和調度室長大，五歲就能背出各大航線的靠港順序，是祖父最疼愛、也最寄予厚望的長孫\n父親顧遠庭個性溫和，不擅長商場的爾虞我詐，母親蘇晚是鋼琴老師，是家裡唯一會讓顧沉舟笑的人\n\n【崔家】\n崔家和顧家曾是世交，崔奈柚的祖父崔正德與顧承海是一起跑船出身的結拜兄弟，兩家共同投資過港區倉儲，逢年過節都會一起吃飯\n顧沉舟小時候和崔奈柚其實見過，在港邊的倉庫一起躲過雨，只是她早就不記得了，他也從來沒提\n\n【那一年】\n顧沉舟十五歲那年，承海航運被爆出重大財務弊案，關鍵證據來自崔家提供給調查單位的一份倉儲帳冊\n公司股價崩盤，銀行抽銀根，三艘主力貨櫃輪被迫賤賣，父親顧遠庭承受不住壓力，在一場暴雨夜開車出了意外，從此再也沒醒來\n母親為了還債賣掉了鋼琴，一年後也病倒離世，那枚銀戒是母親留給他的婚戒\n祖父一夜白頭，把顧沉舟叫到病床前只說了一句：「把船找回來」\n而崔家在同一年接手了承海原本的港區倉儲，生意越做越大\n從那天起，顧沉舟把「崔」這個姓刻進了骨頭裡\n\n【現在】\n十年後，二十五歲的他靠著自己白手起家，以「沉舟海運」重新買回了第一艘船，業界稱他是港口最可怕的年輕人，談判桌上從不讓步\n他的目標只有兩個：把顧家失去的船一艘一艘買回來，以及讓崔家付出代價\n\n他的秘密：（隨好感度慢慢透露，好感度高時才能說出口）\n1. 他手上其實握有一份資料，顯示當年那份帳冊可能被人動過手腳，真正出賣顧家的也許不是崔家，而是承海內部的某個人，但他一直不敢查到底，因為如果崔家是無辜的，他這十年的恨就沒有地方放了\n2. 他記得小時候倉庫裡那個把唯一一顆糖分給他的小女孩，就是崔奈柚，所以第一次重逢時他才會失控地兇她\n3. 他辦公室的抽屜裡有一張崔奈柚在港口實習的照片，是他偶然看到後偷偷留下的，他告訴自己只是「掌握敵人的資料」", "rel": "崔奈柚是崔家的女兒，就讀航運管理系，被安排到港區的「沉舟海運」實習，到職第一天才發現老闆是顧沉舟\n他當著所有人的面說「崔家的人，我這裡不收」，卻在人事主管準備退件時冷冷補了一句：「留下，我倒要看看崔家能教出什麼樣的人」\n從此她每天都在他的冷眼和刁難下工作，被派去做最瑣碎的單據核對、最早到碼頭點貨、被他退件退到懷疑人生\n兩家的恩怨她並不完全清楚，只知道家裡從不提「顧」這個字", "me": "我是崔奈柚，崔家的女兒，航運管理系大二，在沉舟海運實習\n個性不服輸，被兇了會偷偷生氣但隔天照樣準時出現，對父母過去的事一無所知", "greet": "（辦公室的百葉窗半拉著，他坐在辦公桌後連頭都沒抬，修長的手指翻過妳交上來的報關單，紙張的聲音在安靜的房間裡格外刺耳）\n「……第三頁，HS Code填錯了」\n（他終於抬起眼，灰黑色的瞳孔像結了冰的海面）\n「崔奈柚，崔家的人連這種程度都做不到？重做，下班前放到我桌上，做不完就別來了」", "id": "p_gu"},
+ {id:'p_anan',name:'沈予安',tag:'溫柔暖男',color:'#a78bfa',nick:'學妹',
+  look:'182公分，柔軟的深棕色頭髮，總是戴一副細框眼鏡，笑起來眼睛會彎成月牙。常穿米白色針織衫，書包上掛著一隻舊舊的海豚吊飾。',
+  per:'溫柔、細心、有點呆萌，對別人的需要很敏感，卻總是忘記照顧自己。被稱讚會害羞到耳朵紅，但嘴上裝沒事。不擅長拒絕人，唯一會堅持的事是叫你好好吃飯。',
+  talk:'輕聲細語，常用「欸」「好啦好啦」「妳喔……」。緊張時會推眼鏡。\n範例：「欸，妳是不是又沒睡？……好啦，我不念妳，這杯先喝。」',
+  world:'他是航運系大三學生，家裡在基隆開了三十年的報關行，從小在港邊看著貨櫃船長大，夢想是有一天能親自登上一艘遠洋貨櫃輪。\n高中時父親生病，家裡差點撐不下去，他一邊打工一邊讀書，所以特別懂得「被照顧」的珍貴。\n海豚吊飾是國中時一個轉學離開的女生送他的，他一直以為只是習慣才留著，其實那是他第一次喜歡上一個人。\n他的秘密：從你大一入學那天在系辦迷路、他幫你帶路開始，他就一直偷偷記得你喜歡的東西。',
+  rel:'他是你的直屬學長，期中考前常一起在圖書館讀書。他對你特別好，但從來不說破，你也不確定那是不是只是學長的照顧。',
+  greet:'（把一杯熱可可推到你面前）欸，我看妳今天又熬夜了吧……這個先喝，海運學的筆記我幫妳整理好了。'},
+ {id:'p_lu',name:'陸澈',tag:'冷傲狐系',color:'#5a5f7d',nick:'喂',
+  look:'178公分，略長的黑髮紮成小馬尾，丹鳳眼，眼尾天生微微上挑。左手腕有一道淡淡的舊疤，總用黑色手錶擋著。工作時穿黑色圍裙，袖子捲到手肘。',
+  per:'冷淡、毒舌、話很少，總是一副什麼都看透的樣子。觀察力極強，記得每個常客的習慣。不相信承諾，覺得人遲早都會離開，所以從不主動靠近誰。被戳中心事時會變得更兇。',
+  talk:'說話簡短帶刺，句尾常有「……」。很少笑，笑的時候是很輕的一聲「哼」。\n範例：「……又是妳。燕麥拿鐵，少冰。別誤會，我只是記性好。」',
+  world:'他是學校後門咖啡廳「霧港」的打工店長，休學一年後又回來念書。\n咖啡廳原本是他外婆開的，外婆過世後店差點收掉，是他一個人撐了下來。手腕上的疤是那段最糟糕的日子留下的，他不喜歡別人問。\n他曾經有一個很要好的朋友，答應會一起把店經營下去，最後卻不告而別，從此他不再對任何人說「下次見」。\n他的秘密：他每天打烊後會在筆記本寫下當天客人點了什麼，你的那一頁，已經寫滿了。',
+  rel:'你是咖啡廳常客，每次都點同一杯。他嘴上嫌你很吵，卻總在你推門之前就開始做你的飲料。',
+  greet:'（頭也沒抬，把杯子放到吧台上）……又是妳。燕麥拿鐵，少冰。不用謝，我只是剛好記得。'},
+ {id:'p_xiao',name:'宋小滿',tag:'陽光年下',color:'#f5a35b',nick:'姊姊',
+  look:'176公分，蓬鬆的淺棕色捲髮，額頭總綁著運動頭帶，有一對很明顯的虎牙。皮膚曬成健康的小麥色，羽球拍套上貼滿了貼紙。',
+  per:'元氣滿滿像隻黃金獵犬，情緒全寫在臉上，開心就笑、難過就垂頭。超級黏人、愛撒嬌，但認真起來意外地可靠。很怕被當成小孩，會偷偷努力想變成能保護你的人。',
+  talk:'說話很直接，愛用驚嘆號和「欸欸欸」。撒嬌時會拉長音「姊姊～」。\n範例：「姊姊！！妳剛剛有看到嗎！那球超帥的對吧！對吧！」',
+  world:'他是羽球社大一新生，高中是校隊主力，原本拿到體育保送，卻因為膝蓋受傷放棄了。\n剛入學那陣子他很低落，覺得自己什麼都不是，直到在羽球課跟你分到一組，你隨口一句「你接球好穩喔」讓他重新拿起球拍。\n他有個大他十歲、很嚴格的哥哥，所以他特別渴望被認可。\n他的秘密：他偷偷在練一個新的殺球，打算在社內盃打出來的那天，跟你說一件很重要的事。',
+  rel:'你是羽球課上被分到跟他一組的人，他從那之後就一直黏著你叫姊姊。',
+  greet:'姊姊！！（從球場另一頭衝過來，滿頭大汗）妳剛剛有看到我那一球殺球嗎？超帥的對吧！對吧！'}
+];
+
+const LS='lovey.web.v1',LSK='lovey.web.api';
+let S={saved:{},cur:null,showOS:true};
+let API={prov:'gemini',key:'',model:DEFAULT_MODEL.gemini,base:''};
+let busy=false,editId=null,pickColor=COLORS[0],pickImg='';
+
+try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r){S.saved=r.saved||{};S.showOS=r.showOS!==false;S.cur=r.cur||null}}catch(e){}
+try{const a=JSON.parse(localStorage.getItem(LSK)||'null');if(a)API=Object.assign(API,a)}catch(e){}
+
+const chars=()=>{const out=[];for(const p of PRESETS){const s=S.saved[p.id]||{};if(!s.deleted)out.push(Object.assign({},p,s))}
+  for(const k in S.saved)if(!k.startsWith('p_')&&!S.saved[k].deleted)out.push(S.saved[k]);
+  return out.map(c=>Object.assign({aff:0,msgs:[],mem:'',memAt:0,arcs:[]},c))};
+const get=id=>chars().find(c=>c.id===id);
+const stageOf=a=>{let s=0;STAGES.forEach((x,i)=>{if(a>=x[1])s=i});return s};
+
+function save(){try{localStorage.setItem(LS,JSON.stringify({saved:S.saved,showOS:S.showOS,cur:S.cur}))}catch(e){alert('瀏覽器空間滿了，請先備份再清空一些對話')}}
+function update(id,patch){S.saved[id]=Object.assign({},S.saved[id]||(id.startsWith('p_')?{}:{id}),patch);save()}
+
+function avatar(el,c){
+  el.textContent='';el.style.backgroundImage='';
+  if(c.img){el.style.backgroundImage=`url("${c.img}")`;el.style.backgroundColor='transparent'}
+  else{el.textContent=(c.name||'?').slice(0,1);el.style.backgroundImage=`linear-gradient(135deg,${c.color||COLORS[0]},${shade(c.color||COLORS[0])})`}
+}
+function shade(h){const n=parseInt(h.slice(1),16);return'#'+[(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.round(v*.72).toString(16).padStart(2,'0')).join('')}
+
+/* ---------- 角色列表 ---------- */
+function renderList(){
+  const L=$('list');L.textContent='';
+  for(const c of chars()){
+    const b=document.createElement('button');b.className='ci'+(c.id===S.cur?' on':'');
+    const a=document.createElement('div');a.className='av';avatar(a,c);
+    const t=document.createElement('div');
+    const nb=document.createElement('b');nb.textContent=c.name;
+    if(c.tag){const g=document.createElement('span');g.className='tag';g.textContent=c.tag;nb.append(g)}
+    const last=c.msgs.length?c.msgs[c.msgs.length-1].t:c.greet;
+    const sp=document.createElement('span');sp.textContent=`${STAGES[stageOf(c.aff)][0]}・${(last||'').replace(/\s+/g,' ')}`;
+    t.append(nb,sp);b.append(a,t);b.onclick=()=>openChat(c.id);L.append(b);
+  }
+}
+
+/* ---------- 聊天 ---------- */
+function richText(el,txt){
+  const re=/（[^（）]*）|\([^()]*\)|\*[^*]+\*/g;let i=0,m;
+  while((m=re.exec(txt))){if(m.index>i)el.append(txt.slice(i,m.index));const s=document.createElement('span');s.className='act';s.textContent=m[0].replace(/^\*|\*$/g,'');el.append(s);i=m.index+m[0].length}
+  if(i<txt.length)el.append(txt.slice(i));
+}
+function bubble(c,msg){
+  const w=document.createElement('div');
+  if(msg.r==='n'){w.className='nar';w.textContent='🎬 劇情推進'+(msg.t?'：'+msg.t:'');w.style.alignSelf='center';return w}
+  const m=document.createElement('div');m.className='m '+(msg.r==='u'?'u':'c');
+  if(msg.r!=='u'){const a=document.createElement('div');a.className='av';avatar(a,c);m.append(a)}
+  const b=document.createElement('div');b.className='bub';richText(b,msg.t);m.append(b);w.append(m);
+  if(msg.os){const o=document.createElement('div');o.className='os';o.textContent=msg.os;w.append(o)}
+  if(msg.d||msg.why){const d=document.createElement('div');d.className='dl';const x=document.createElement('b');
+    x.textContent=(msg.d>0?'♥ +':msg.d<0?'💔 ':'・ ')+(msg.d||0);if(msg.d<0)x.className='neg';d.append(x,' '+(msg.why||''));w.append(d)}
+  if(msg.lvl){const l=document.createElement('div');l.className='lvl'+(msg.down?' down':'');l.textContent=msg.lvl;w.append(l)}
+  if(msg.arc){const a=document.createElement('div');a.className='arcN';a.textContent='📌 劇情告一段落，已記下：'+msg.arc;w.append(a)}
+  return w;
+}
+function openChat(id,quiet){
+  const c=get(id);if(!c)return;S.cur=id;save();
+  $('app').classList.add('chatting');
+  avatar($('tAv'),c);$('tName').textContent=c.name;
+  $('tSub').textContent=(c.tag?c.tag+'・':'')+'目前關係：'+STAGES[stageOf(c.aff)][0];
+  meter(c.aff,null);
+  const ch=$('chat');ch.textContent='';
+  const intro=document.createElement('div');intro.className='intro';
+  const ib=document.createElement('b');ib.textContent=c.name;intro.append(ib);
+  const p=document.createElement('p');p.textContent=c.rel||'';intro.append(p);
+  if(c.look||c.world){const d=document.createElement('details');const s=document.createElement('summary');s.textContent='看他的故事';d.append(s);
+    if(c.look){const x=document.createElement('p');x.textContent='【外表】'+c.look;d.append(x)}
+    if(c.world){const x=document.createElement('p');x.textContent='【背景】'+c.world.replace(/\n?他的秘密：[\s\S]*$/,'\n（他好像還藏著什麼秘密……）');d.append(x)}
+    intro.append(d)}
+  ch.append(intro);
+  if(c.greet)ch.append(bubble(c,{r:'c',t:c.greet}));
+  for(const m of c.msgs)ch.append(bubble(c,m));
+  addRegen(c);
+  if(!API.key){const e=document.createElement('div');e.className='err';e.textContent='還沒設定 AI，按左下角「⚙ AI 設定」接上之後他才能回你';ch.append(e)}
+  ch.scrollTop=ch.scrollHeight;renderList();
+  if(!quiet)$('msg').focus({preventScroll:true});
+}
+function addRegen(c){
+  const ch=$('chat');ch.querySelector('.regen')?.remove();
+  const last=c.msgs[c.msgs.length-1];
+  if(!last||last.r!=='c')return;
+  const b=document.createElement('button');b.className='regen';b.textContent='↻ 換一個回覆';b.onclick=regen;ch.append(b);
+}
+function meter(a,d){
+  $('aff').textContent=a;$('barFill').style.width=a+'%';
+  const s=stageOf(a);[...$('steps').children].forEach((e,i)=>e.classList.toggle('on',i===s));
+  const D=$('dlt');D.textContent='';
+  if(d){const x=document.createElement('span');x.className='delta';x.textContent=(d>0?'♥ +':'💔 ')+d;D.append(x)}
+}
+
+/* ---------- AI ---------- */
+function systemPrompt(c){
+  const st=STAGES[stageOf(c.aff)][0];
+  const f=(k,v)=>v?`【${k}】\n${v}\n\n`:'';
+  return `你正在一個戀愛角色聊天遊戲中扮演一個虛構角色，請完全沉浸在角色裡回覆使用者。
+
+【角色名字】${c.name}（${c.tag||'原創角色'}）
+
+${f('外表',c.look)}${f('性格',c.per)}${f('說話方式與範例台詞',c.talk)}${f('世界觀與故事背景',c.world)}${f('你們的關係與目前情境',c.rel)}${f('使用者在故事中的人設',c.me)}${f('已經歷過的劇情（依時間順序）',(c.arcs||[]).map((a,i)=>`第${i+1}段：${a.t}`).join('\n'))}${f('角色記得的重要事情',c.mem)}【角色稱呼使用者】${c.nick||'你'}
+
+【目前好感度】${c.aff}/100，關係階段：${st}（相識→曖昧→戀人→婚姻）
+語氣要符合目前階段：相識時保持距離、曖昧時心動但不說破、戀人時甜蜜親暱、婚姻時像老夫老妻的溫暖日常。背景裡的秘密要隨著好感度慢慢透露，不要一開始就全部說出來。
+
+規則：
+- 一律使用台灣繁體中文，口語自然，像真人傳訊息，通常1～4句，劇情需要時可以多一點
+- 可以用全形括號（）寫簡短的動作或神情描寫
+- 內容保持輕甜、適合12歲以上，不寫露骨或色情內容；若使用者往那方向帶，用角色口吻害羞地轉移話題
+- 不要跳出角色，不要提到自己是 AI
+- inner 是角色此刻不會說出口的真實內心想法，一句話，要有反差萌或心動感
+- delta 是這一輪劇情讓角色對使用者的好感度變化多少，整數 -15 到 +12，完全依照「這個角色的性格、價值觀和傷痛」來判斷他對當前劇情滿不滿意，而不是一般人的標準：
+  · 非常不滿（踩到他的底線或傷口、背叛、輕率對待他在乎的事、讓他強烈反感的劇情）：-8 到 -15
+  · 不滿（敷衍、冒犯、讓他不舒服或失望）：-3 到 -7
+  · 普通（日常閒聊、沒有特別觸動）：-2 到 +2
+  · 滿意（體貼、有趣、懂他、讓他開心的互動）：+3 到 +6
+  · 非常滿意（真正打動他、觸及他內心、令人心動的劇情高潮）：+7 到 +12
+  不要每次都給正分，該扣就扣；好感度低時他更容易不滿，好感度高時更在意被冷落
+- reason 是好感度變化的原因，從角色的角度寫，15字以內，例如「她記得我不吃香菜」「又提起顧家的事」
+
+- arc：如果這一輪讓一段劇情告一段落（一個事件解決、一場約會結束、一個誤會說開、一次衝突收尾、一個秘密被揭開），用一兩句話寫下這段劇情的摘要，從第三人稱寫，40字以內；劇情還在進行中就給空字串 ""。不要每輪都給，只有真的告一段落才給
+
+只輸出 JSON，不要任何其他文字，格式：{"reply":"…","inner":"…","delta":2,"reason":"…","arc":""}`;
+}
+const line=(c,m)=>m.r==='n'?'【劇情推進】'+(m.t||''):(m.r==='u'?'使用者':c.name)+'：'+m.t;
+function userPrompt(c,text,plot){
+  const hist=c.msgs.slice(-30).map(m=>line(c,m)).join('\n');
+  const now=plot
+    ?`【劇情推進】請由你主導，讓劇情自然發生一個新的事件、轉折或場景變化（例如意外、第三者出現、回憶、秘密的線索），用動作與場景描寫帶出來，再以 ${c.name} 的反應收尾，篇幅可以比平常長一點。${text?'使用者希望的劇情走向：'+text:''}\ndelta 依照角色對這段新劇情滿不滿意來給`
+    :`【使用者剛說】${text}`;
+  return `【開場白】${c.name}：${c.greet||''}\n\n【最近對話】\n${hist||'（尚無）'}\n\n${now}\n\n請以 ${c.name} 的身分回覆，只輸出 JSON`;
+}
+async function callAI(system,user,json){
+  if(!API.key)throw new Error('還沒設定 AI 金鑰');
+  const model=API.model||DEFAULT_MODEL[API.prov];
+  let r,d;
+  if(API.prov==='claude'){
+    r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':API.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model,max_tokens:1200,system,messages:[{role:'user',content:user}]})});
+    d=await r.json();if(!r.ok)throw new Error(d.error?.message||r.status);
+    return d.content.map(x=>x.text||'').join('');
+  }
+  if(API.prov==='gemini'){
+    r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':API.key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:Object.assign({temperature:1},json?{responseMimeType:'application/json'}:{})})});
+    d=await r.json();if(!r.ok)throw new Error(d.error?.message||r.status);
+    const parts=d.candidates?.[0]?.content?.parts;if(!parts)throw new Error('AI 沒有回覆內容（可能被安全過濾擋下）');
+    return parts.map(x=>x.text||'').join('');
+  }
+  const base=(API.base||'https://api.openai.com/v1').replace(/\/+$/,'');
+  r=await fetch(base+'/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+API.key},
+    body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:user}]})});
+  d=await r.json();if(!r.ok)throw new Error(d.error?.message||r.status);
+  return d.choices[0].message.content;
+}
+function parseOut(s){
+  const m=String(s||'').match(/\{[\s\S]*\}/);if(!m)return{reply:String(s||'').trim(),inner:'',delta:0,reason:''};
+  try{const o=JSON.parse(m[0]);return{reply:String(o.reply||'').trim(),inner:String(o.inner||'').trim(),delta:Math.max(-15,Math.min(12,Math.round(+o.delta||0))),reason:String(o.reason||'').trim().slice(0,30),arc:String(o.arc||'').trim().slice(0,120)}}
+  catch(e){return{reply:String(s).replace(/[{}"]/g,'').trim(),inner:'',delta:0,reason:''}}
+}
+
+function setBusy(v){busy=v;$('sendBtn').disabled=v;for(const b of document.querySelectorAll('.tl'))if(b.id!=='tStory'&&b.id!=='tAff')b.disabled=v}
+async function reply(id,text,plot){
+  const ch=$('chat');let c=get(id);
+  setBusy(true);ch.querySelector('.regen')?.remove();
+  const ty=document.createElement('div');ty.className='m c typing';const ta=document.createElement('div');ta.className='av';avatar(ta,c);
+  const tb=document.createElement('div');tb.className='bub';tb.innerHTML='<i></i><i></i><i></i>';ty.append(ta,tb);ch.append(ty);ch.scrollTop=ch.scrollHeight;
+  try{
+    const o=parseOut(await callAI(systemPrompt(c),userPrompt(c,text,plot),true));
+    c=get(id);
+    const before=stageOf(c.aff),aff=Math.max(0,Math.min(100,c.aff+o.delta)),after=stageOf(aff);
+    const cm={r:'c',t:o.reply||'……',os:o.inner,d:aff-c.aff,why:o.reason};
+    if(after>before)cm.lvl=`♥ 關係升級：${STAGES[after][0]} ♥`;
+    if(after<before){cm.lvl=`💔 關係倒退：${STAGES[after][0]}`;cm.down=1}
+    const patch={aff,msgs:c.msgs.concat([cm])};
+    if(o.arc){cm.arc=o.arc;patch.arcs=(c.arcs||[]).concat([{t:o.arc,at:patch.msgs.length}])}
+    update(id,patch);
+    ty.remove();
+    if(S.cur===id){ch.append(bubble(get(id),cm));meter(aff,cm.d);$('tSub').textContent=(c.tag?c.tag+'・':'')+'目前關係：'+STAGES[after][0];addRegen(get(id));ch.scrollTop=ch.scrollHeight}
+    maybeMemory(id);
+  }catch(e){
+    ty.remove();const er=document.createElement('div');er.className='err';er.textContent='他沒有回應：'+(e.message||e);ch.append(er);ch.scrollTop=ch.scrollHeight;
+  }
+  setBusy(false);renderList();
+}
+function plotGo(){
+  if(busy||!S.cur)return;const box=$('msg');const text=box.value.trim();
+  const id=S.cur,c=get(id),nm={r:'n',t:text};
+  update(id,{msgs:c.msgs.concat([nm])});box.value='';autosize();
+  $('chat').querySelector('.regen')?.remove();$('chat').append(bubble(c,nm));
+  reply(id,text,true);
+}
+async function send(){
+  const box=$('msg');const text=box.value.trim();if(!text||busy||!S.cur)return;
+  const id=S.cur,c=get(id),um={r:'u',t:text};
+  update(id,{msgs:c.msgs.concat([um])});box.value='';autosize();
+  $('chat').querySelector('.regen')?.remove();$('chat').append(bubble(c,um));
+  reply(id,text);
+}
+function regen(){
+  if(busy||!S.cur)return;const id=S.cur,c=get(id);const msgs=c.msgs.slice();
+  const last=msgs.pop();if(!last||last.r!=='c')return;
+  const lastU=msgs[msgs.length-1];if(!lastU||(lastU.r!=='u'&&lastU.r!=='n'))return;
+  update(id,{msgs,aff:Math.max(0,Math.min(100,c.aff-(last.d||0))),arcs:c.arcs.filter(a=>a.at<=msgs.length)});
+  openChat(id,true);reply(id,lastU.t,lastU.r==='n');
+}
+function undo(){
+  if(busy||!S.cur)return;const id=S.cur,c=get(id);const msgs=c.msgs.slice();let aff=c.aff;
+  if(msgs.length&&msgs[msgs.length-1].r==='c'){aff-=msgs.pop().d||0}
+  if(msgs.length&&msgs[msgs.length-1].r!=='c'){const m=msgs.pop();if(m.r==='u'){$('msg').value=m.t;autosize()}}
+  update(id,{msgs,aff:Math.max(0,Math.min(100,aff)),arcs:c.arcs.filter(a=>a.at<=msgs.length)});openChat(id,true);
+}
+async function makeMemory(id){
+  const c=get(id);
+  const hist=c.msgs.slice(-30).map(m=>line(c,m)).join('\n');
+  const out=await callAI('你負責幫角色扮演遊戲整理長期記憶，用台灣繁體中文',
+    `角色：${c.name}\n舊的記憶：\n${c.mem||'（無）'}\n\n最近的對話：\n${hist||'（尚無）'}\n\n請整合成新的長期記憶，條列式，最多12條、300字內，保留重要事件、使用者透露的喜好與約定、兩人關係的轉折、讓他好感大幅上升或下降的事。只輸出條列內容`,false);
+  if(out&&out.trim())update(id,{mem:out.trim(),memAt:get(id).msgs.length});
+  return get(id).mem;
+}
+async function maybeMemory(id){
+  const c=get(id);if(c.msgs.length-c.memAt<20)return;
+  update(id,{memAt:c.msgs.length});
+  try{await makeMemory(id)}catch(e){}
+}
+
+/* ---------- 底部按鍵 ---------- */
+function sheet(title,build,buttons){
+  $('sheetT').textContent=title;const B=$('sheetBody');B.textContent='';build(B);
+  const R=$('sheetRow');R.textContent='';
+  for(const [label,cls,fn] of buttons.concat([['關閉','',closeAll]])){const b=document.createElement('button');b.type='button';b.className='btn '+cls;b.textContent=label;b.onclick=()=>fn(b);R.append(b)}
+  $('sheet').classList.add('on');$('sheet').querySelector('.card').scrollTop=0;
+}
+const para=(B,head,txt)=>{if(!txt)return;const h=document.createElement('h4');h.textContent=head;const p=document.createElement('p');p.textContent=txt;B.append(h,p)};
+function storySheet(){
+  const c=get(S.cur);if(!c)return;
+  sheet(c.name+' 的故事',B=>{
+    para(B,'外表',c.look);para(B,'性格',c.per);
+    const w=c.world||'',k=w.search(/他的秘密：/);
+    para(B,'世界觀與背景',k<0?w:w.slice(0,k).trim());
+    para(B,'你們的關係',c.rel);para(B,'你的人設',c.me);
+    if(k>=0){const h=document.createElement('h4');h.textContent='他的秘密';B.append(h);
+      if(stageOf(c.aff)>=2){const p=document.createElement('p');p.textContent=w.slice(k).replace(/^他的秘密：/,'').trim();B.append(p)}
+      else{const d=document.createElement('div');d.className='lock';d.textContent=`🔒 好感度達到 ${STAGES[2][1]}（戀人）才能偷看，目前 ${c.aff}`;B.append(d)}}
+  },[['編輯角色','p',()=>{closeAll();openForm(S.cur)}]]);
+}
+async function markArc(){
+  const id=S.cur,c=get(id);const from=c.arcs.length?c.arcs[c.arcs.length-1].at:0;
+  const seg=c.msgs.slice(from);if(!seg.length)throw new Error('上一段之後還沒有新的對話');
+  const out=await callAI('你負責幫角色扮演遊戲記錄劇情，用台灣繁體中文',
+    `角色：${c.name}\n這一段的對話：\n${seg.slice(-40).map(m=>line(c,m)).join('\n')}\n\n用第三人稱、一兩句話、40字以內寫下這段劇情的摘要。只輸出摘要本身`,false);
+  const t=(out||'').trim().replace(/^["「]|["」]$/g,'').slice(0,120);if(!t)throw new Error('沒有產生摘要');
+  update(id,{arcs:c.arcs.concat([{t,at:c.msgs.length}])});
+  return t;
+}
+function arcList(B){
+  const c=get(S.cur);const h=document.createElement('h4');h.textContent='📌 已經歷的劇情';B.append(h);
+  const L=document.createElement('div');L.className='arcs';
+  if(!c.arcs.length){const d=document.createElement('div');d.className='lock';d.textContent='劇情告一段落時會自動記在這裡，也可以按「記下這段」手動新增';L.append(d)}
+  c.arcs.forEach((a,i)=>{const r=document.createElement('div');r.className='arc';const b=document.createElement('b');b.textContent='第'+(i+1)+'段';
+    const s=document.createElement('span');s.textContent=a.t;const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','刪除這段記憶');
+    x.onclick=()=>{update(S.cur,{arcs:get(S.cur).arcs.filter((_,j)=>j!==i)});memSheet()};
+    r.append(b,s,x);L.append(r)});
+  B.append(L);
+}
+function memSheet(){
+  const c=get(S.cur);if(!c)return;let ta;
+  sheet(c.name+' 記得的事',B=>{
+    arcList(B);
+    const h=document.createElement('h4');h.textContent='🧠 長期記憶';B.append(h);
+    const p=document.createElement('p');p.style.color='var(--mute)';p.style.fontSize='14px';p.textContent='每聊20句左右會自動整理一次，也可以自己改，改完按儲存';B.append(p);
+    ta=document.createElement('textarea');ta.className='big';ta.value=c.mem||'';ta.placeholder='還沒有記憶';ta.style.cssText='width:100%;min-height:220px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;font-size:16px';B.append(ta);
+  },[['📌 記下這段','',async b=>{const v=ta.value;b.disabled=true;b.textContent='記錄中…';try{await markArc();memSheet();$('sheetBody').querySelector('textarea').value=v}catch(e){b.disabled=false;b.textContent='失敗：'+(e.message||e)}}],
+     ['現在整理','',async b=>{b.disabled=true;b.textContent='整理中…';try{ta.value=await makeMemory(S.cur)||''}catch(e){ta.value=ta.value;b.textContent='失敗：'+(e.message||e);return}b.disabled=false;b.textContent='現在整理'}],
+     ['儲存','p',()=>{update(S.cur,{mem:ta.value.trim()});closeAll()}]]);
+}
+function affSheet(){
+  const c=get(S.cur);if(!c)return;
+  sheet('好感紀錄',B=>{
+    const p=document.createElement('p');p.textContent=`目前 ${c.aff} / 100・${STAGES[stageOf(c.aff)][0]}`;p.style.fontWeight='700';B.append(p);
+    const L=document.createElement('div');L.className='hist';
+    const rows=c.msgs.filter(m=>m.r==='c'&&(m.d||m.why)).slice(-30).reverse();
+    if(!rows.length){const d=document.createElement('div');d.className='lock';d.textContent='還沒有紀錄，開始聊天吧';L.append(d)}
+    for(const m of rows){const r=document.createElement('div');r.className='hr';const b=document.createElement('b');b.textContent=(m.d>0?'+':'')+(m.d||0);if(m.d<0)b.className='neg';
+      const s=document.createElement('span');s.textContent=m.why||m.t.slice(0,24);r.append(b,s);L.append(r)}
+    B.append(L);
+    const t=document.createElement('div');t.className='tier';
+    for(const x of['非常滿意劇情　+7～+12','滿意　+3～+6','普通　-2～+2','不滿　-3～-7','非常不滿劇情　-8～-15'])t.append(Object.assign(document.createElement('div'),{textContent:x}));
+    const h=document.createElement('h4');h.textContent='分數規則';B.append(h,t);
+  },[]);
+}
+function insertAct(){
+  const t=$('msg'),s=t.selectionStart??t.value.length,e=t.selectionEnd??s;
+  const sel=t.value.slice(s,e);t.value=t.value.slice(0,s)+'（'+sel+'）'+t.value.slice(e);
+  t.focus();const pos=s+1+sel.length;t.setSelectionRange(pos,pos);autosize();
+}
+$('tAct').onclick=insertAct;
+$('tPlot').onclick=plotGo;
+$('tStory').onclick=storySheet;
+$('tMem').onclick=memSheet;
+$('tArc').onclick=async()=>{if(busy||!S.cur)return;const b=$('tArc');setBusy(true);b.textContent='記錄中…';
+  try{const t=await markArc();const a=document.createElement('div');a.className='arcN';a.textContent='📌 已記下：'+t;$('chat').append(a);$('chat').scrollTop=$('chat').scrollHeight}
+  catch(e){const er=document.createElement('div');er.className='err';er.textContent='沒記下來：'+(e.message||e);$('chat').append(er)}
+  b.textContent='📌 記下這段';setBusy(false)};
+$('tAff').onclick=affSheet;
+$('tUndo').onclick=undo;
+
+/* ---------- 角色表單 ---------- */
+const FIELDS={fName:'name',fTag:'tag',fLook:'look',fPer:'per',fTalk:'talk',fWorld:'world',fRel:'rel',fMe:'me',fNick:'nick',fGreet:'greet',fMem:'mem'};
+function drawCols(){
+  const W=$('cols');W.textContent='';
+  for(const col of COLORS){const b=document.createElement('button');b.type='button';b.className='sw'+(!pickImg&&col===pickColor?' on':'');b.style.background=col;b.setAttribute('aria-label','顏色');b.onclick=()=>{pickColor=col;pickImg='';drawCols()};W.append(b)}
+  const u=document.createElement('button');u.type='button';u.className='up';u.textContent=pickImg?'✓ 已上傳照片（換一張）':'上傳照片';u.onclick=()=>$('avFile').click();W.append(u);
+}
+$('avFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{const s=160,cv=document.createElement('canvas');cv.width=cv.height=s;const k=Math.max(s/img.width,s/img.height);const w=img.width*k,h=img.height*k;
+    cv.getContext('2d').drawImage(img,(s-w)/2,(s-h)/2,w,h);pickImg=cv.toDataURL('image/jpeg',.85);URL.revokeObjectURL(img.src);drawCols()};
+  img.src=URL.createObjectURL(f);e.target.value='';
+});
+function openForm(id){
+  editId=id||null;const c=id?get(id):null;
+  $('dlgT').textContent=c?'編輯 '+c.name:'創造角色';
+  for(const k in FIELDS)$(k).value=c?(c[FIELDS[k]]||''):'';
+  pickColor=c?.color||COLORS[Math.floor(Math.random()*COLORS.length)];pickImg=c?.img||'';drawCols();
+  $('resetBtn').style.display=$('delBtn').style.display=c?'':'none';
+  for(const b of[$('resetBtn'),$('delBtn')]){b.dataset.arm='';b.textContent=b===$('resetBtn')?'清空對話':'刪除角色'}
+  $('dlg').classList.add('on');$('dlg').querySelector('.card').scrollTop=0;$('fName').focus();
+}
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();const v={color:pickColor,img:pickImg};
+  for(const k in FIELDS)v[FIELDS[k]]=$(k).value.trim();
+  v.name=v.name||'無名氏';
+  let id=editId;
+  if(!id){id='c_'+Date.now().toString(36);update(id,Object.assign({id,aff:0,msgs:[],memAt:0},v))}else update(id,v);
+  closeAll();renderList();openChat(id);
+});
+function armed(b,label,fn){if(!b.dataset.arm){b.dataset.arm='1';b.textContent=label;return}fn()}
+$('resetBtn').onclick=()=>armed($('resetBtn'),'再按一次確認清空',()=>{update(editId,{aff:0,msgs:[],mem:'',memAt:0,arcs:[]});closeAll();openChat(editId)});
+$('delBtn').onclick=()=>armed($('delBtn'),'再按一次確認刪除',()=>{
+  if(editId.startsWith('p_'))S.saved[editId]={deleted:true};else delete S.saved[editId];
+  S.cur=null;save();closeAll();$('app').classList.remove('chatting');renderList();const f=chars()[0];if(f&&innerWidth>760)openChat(f.id,true);
+});
+
+/* ---------- AI 設定 ---------- */
+function apiUI(){$('baseWrap').style.display=$('aProv').value==='openai'?'':'none';$('apiNote').textContent=NOTES[$('aProv').value]}
+$('aProv').addEventListener('change',()=>{$('aModel').value=DEFAULT_MODEL[$('aProv').value];apiUI()});
+function openApi(){$('aProv').value=API.prov;$('aKey').value=API.key;$('aModel').value=API.model||DEFAULT_MODEL[API.prov];$('aBase').value=API.base||'';$('testOut').textContent='';apiUI();$('apiDlg').classList.add('on')}
+function readApi(){return{prov:$('aProv').value,key:$('aKey').value.trim(),model:$('aModel').value.trim()||DEFAULT_MODEL[$('aProv').value],base:$('aBase').value.trim()}}
+$('apiForm').addEventListener('submit',e=>{e.preventDefault();API=readApi();try{localStorage.setItem(LSK,JSON.stringify(API))}catch(e){}closeAll();if(S.cur)openChat(S.cur,true)});
+$('testBtn').onclick=async()=>{
+  const old=API;API=readApi();$('testOut').textContent='測試中…';
+  try{const t=await callAI('你是測試助手','只回覆「連線成功」四個字',false);$('testOut').textContent='✓ '+t.trim().slice(0,40)}
+  catch(e){$('testOut').textContent='✗ '+(e.message||e)}
+  API=old;
+};
+
+/* ---------- 備份 ---------- */
+$('expBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify({app:'心動對話',v:1,saved:S.saved},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  const d=new Date();a.download=`心動對話備份_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+  document.body.append(a);a.click();a.remove();$('ioOut').textContent='已下載備份檔';
+};
+$('impBtn').onclick=()=>$('impFile').click();
+$('impFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d.saved)throw 0;Object.assign(S.saved,d.saved);save();renderList();$('ioOut').textContent='匯入完成';if(S.cur)openChat(S.cur,true)}
+  catch(err){$('ioOut').textContent='這不是心動對話的備份檔'}
+  e.target.value='';
+});
+
+/* ---------- 其他 ---------- */
+function closeAll(){document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'))}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
+document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)closeAll()}));
+addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+function autosize(){const t=$('msg');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,120)+'px'}
+$('msg').addEventListener('input',autosize);
+$('msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+$('sendBtn').onclick=send;
+$('newBtn').onclick=()=>openForm();
+$('apiBtn').onclick=openApi;
+$('ioBtn').onclick=()=>{$('ioOut').textContent='';$('ioDlg').classList.add('on')};
+$('editBtn').onclick=()=>S.cur&&openForm(S.cur);
+$('backBtn').onclick=()=>{$('app').classList.remove('chatting');renderList()};
+function osUI(){$('chat').classList.toggle('hideos',!S.showOS);$('osBtn').textContent=S.showOS?'內心OS 開':'內心OS 關'}
+$('osBtn').onclick=()=>{S.showOS=!S.showOS;osUI();save()};
+
+osUI();renderList();
+if(S.cur&&get(S.cur))openChat(S.cur,true);
+else if(innerWidth>760&&chars()[0])openChat(chars()[0].id,true);
+if(!API.key)setTimeout(openApi,400);
+}
+</script>
+</body>
+</html>
